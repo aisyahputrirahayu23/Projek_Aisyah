@@ -7,13 +7,15 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.projek_aisyah.R
 import com.example.projek_aisyah.data.entity.ObatEntity
+import com.example.projek_aisyah.data.model.Obat
 import com.example.projek_aisyah.databinding.ItemObatBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class ObatAdapter(
-    private val obatList: List<ObatEntity>,
-    private val onItemClick: (ObatEntity) -> Unit,
-    private val onDelete: (ObatEntity) -> Unit
+    private val obatList: List<Obat>,
+    private val onItemClick: (Obat) -> Unit,
+    private val onDelete: (Obat) -> Unit,
+    private val onEdit: (Obat) -> Unit
 ) : RecyclerView.Adapter<ObatAdapter.ObatViewHolder>() {
 
     inner class ObatViewHolder(val binding: ItemObatBinding) :
@@ -57,6 +59,11 @@ class ObatAdapter(
             }
 
             root.setOnClickListener { onItemClick(item) }
+
+            root.setOnLongClickListener {
+                onEdit(item)
+                true
+            }
 
             btnHapus.setOnClickListener {
                 MaterialAlertDialogBuilder(context)

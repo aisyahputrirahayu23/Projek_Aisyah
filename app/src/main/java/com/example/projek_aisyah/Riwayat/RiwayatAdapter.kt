@@ -13,7 +13,6 @@ class RiwayatAdapter(
     context: Context,
     private val daftarRiwayat: List<RiwayatModel>
 ) : ArrayAdapter<RiwayatModel>(context, 0, daftarRiwayat) {
-
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val binding = if (convertView != null) {
             ItemRiwayatBinding.bind(convertView)

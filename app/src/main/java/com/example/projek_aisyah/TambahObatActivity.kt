@@ -8,14 +8,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import com.example.projek_aisyah.data.AppDatabase
-import com.example.projek_aisyah.data.entity.ObatEntity
+import com.example.projek_aisyah.data.api.RetrofitClient
+import com.example.projek_aisyah.data.model.Obat
 import com.example.projek_aisyah.databinding.ActivityTambahObatBinding
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
+import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -26,6 +27,9 @@ class TambahObatActivity : AppCompatActivity() {
     private var frekuensi = 1
     private var jam = 13
     private var menit = 0
+
+    private var editId = -1L
+    private val isEdit get() = editId != -1L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +48,9 @@ class TambahObatActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener {
             finish()
         }
+
+        editId = intent.getLongExtra("id", -1L)
+        if (isEdit) isiFormEdit()
 
         // Stepper frekuensi per hari (1 sampai 6)
         updateFrekuensi()
@@ -126,7 +133,7 @@ class TambahObatActivity : AppCompatActivity() {
 
         // ALERT DIALOG: konfirmasi simpan
         MaterialAlertDialogBuilder(this)
-            .setTitle("Simpan obat?")
+            .setTitle(if (isEdit) "Update obat?" else "Simpan obat?")
             .setMessage(
                 "$nama $dosis ($bentuk)\n" +
                         "$aturan · $frekuensi kali sehari · $jamText\n" +
@@ -134,30 +141,74 @@ class TambahObatActivity : AppCompatActivity() {
             )
             .setPositiveButton("Ya") { dialog, _ ->
                 dialog.dismiss()
+                binding.btnSimpan.isEnabled = false
                 lifecycleScope.launch {
                     try {
-                        AppDatabase.getInstance(this@TambahObatActivity).obatDao().insert(
-                            ObatEntity(
-                                nama = nama,
-                                dosis = dosis,
-                                bentuk = bentuk,
-                                aturan = aturan,
-                                frekuensi = frekuensi,
-                                jam = jamText,
-                                stok = stok
-                            )
+                        val obat = Obat(
+                            nama = nama,
+                            dosis = dosis,
+                            bentuk = bentuk,
+                            aturan = aturan,
+                            frekuensi = frekuensi,
+                            jam = jamText,
+                            stok = stok
                         )
-                        Log.e("Info Dialog", "Obat disimpan: $nama $dosis")
-                        Toast.makeText(this@TambahObatActivity, "Obat berhasil disimpan", Toast.LENGTH_SHORT).show()
-                        finish()
+                        val api = RetrofitClient.service
+                        // PATCH kalau edit, POST kalau tambah
+                        val res = if (isEdit) {
+                            api.editObat(RetrofitClient.API_KEY, "eq.$editId", obat)
+                        } else {
+                            api.addObat(RetrofitClient.API_KEY, obat)
+                        }
+                        if (res.isSuccessful) {
+                            Log.e("Info Dialog", "Obat disimpan: $nama $dosis")
+                            val pesan = if (isEdit) "Obat berhasil diupdate" else "Obat berhasil disimpan"
+                            Toast.makeText(this@TambahObatActivity, pesan, Toast.LENGTH_SHORT).show()
+                            finish()
+                        } else {
+                            Toast.makeText(this@TambahObatActivity, "Gagal: ${res.code()}", Toast.LENGTH_SHORT).show()
+                        }
                     } catch (e: Exception) {
-                        Toast.makeText(this@TambahObatActivity, "Gagal menyimpan obat", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@TambahObatActivity, "Koneksi gagal", Toast.LENGTH_SHORT).show()
                     }
+                    binding.btnSimpan.isEnabled = true
                 }
             }
             .setNegativeButton("Batal") { dialog, _ ->
                 dialog.dismiss()
             }
             .show()
+    }
+
+    // Isi form dengan data obat yang akan diubah
+    private fun isiFormEdit() {
+        binding.etNama.setText(intent.getStringExtra("nama"))
+        binding.etDosis.setText(intent.getStringExtra("dosis"))
+        binding.etStok.setText(intent.getIntExtra("stok", 0).toString())
+        frekuensi = intent.getIntExtra("frekuensi", 1)
+
+        val jamStr = intent.getStringExtra("jam") ?: "13:00"
+        val bagian = jamStr.split(":")
+        jam = bagian.getOrNull(0)?.toIntOrNull() ?: 13
+        menit = bagian.getOrNull(1)?.toIntOrNull() ?: 0
+        binding.tvJam.text = jamStr
+
+        pilihChip(binding.cgBentuk, intent.getStringExtra("bentuk"))
+        pilihChip(binding.cgAturan, intent.getStringExtra("aturan"))
+
+        binding.tvJudul.text = "Edit obat"
+        binding.btnSimpan.text = "Update obat"
+
+        binding.btnSimpan.text = "Update Obat"
+    }
+
+    private fun pilihChip(group: ChipGroup, teks: String?) {
+        for (i in 0 until group.childCount) {
+            val chip = group.getChildAt(i) as? Chip ?: continue
+            if (chip.text.toString().equals(teks, ignoreCase = true)) {
+                group.check(chip.id)
+                return
+            }
+        }
     }
 }
