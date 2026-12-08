@@ -1,7 +1,6 @@
 package com.example.projek_aisyah
 
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -12,11 +11,11 @@ import com.example.projek_aisyah.data.api.RetrofitClient
 import com.example.projek_aisyah.data.model.Obat
 import com.example.projek_aisyah.databinding.ActivityTambahObatBinding
 import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
-import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -24,8 +23,8 @@ class TambahObatActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityTambahObatBinding
 
-    private var frekuensi = 1
-    private var jam = 13
+    private var kaliPerHari = 1
+    private var jam = 7
     private var menit = 0
 
     private var editId = -1L
@@ -34,7 +33,6 @@ class TambahObatActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
         binding = ActivityTambahObatBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -44,44 +42,70 @@ class TambahObatActivity : AppCompatActivity() {
             insets
         }
 
-        // Tombol kembali
-        binding.btnBack.setOnClickListener {
-            finish()
+        binding.btnBack.setOnClickListener { finish() }
+
+        // Satuan ikut jenis obat
+        binding.cgBentuk.setOnCheckedStateChangeListener { _, _ -> updateSatuan() }
+        updateSatuan()
+
+        // Stepper berapa kali sehari (1 - 3)
+        updateKaliPerHari()
+        binding.btnKurang.setOnClickListener {
+            if (kaliPerHari > 1) { kaliPerHari--; updateKaliPerHari() }
         }
+        binding.btnTambahFrekuensi.setOnClickListener {
+            if (kaliPerHari < 3) { kaliPerHari++; updateKaliPerHari() }
+        }
+
+        // Jam mulai
+        binding.tvJam.text = String.format(Locale.getDefault(), "%02d:%02d", jam, menit)
+        binding.cardJam.setOnClickListener { tampilkanTimePicker() }
+        updatePreviewJadwal()
 
         editId = intent.getLongExtra("id", -1L)
         if (isEdit) isiFormEdit()
 
-        // Stepper frekuensi per hari (1 sampai 6)
-        updateFrekuensi()
-        binding.btnKurang.setOnClickListener {
-            if (frekuensi > 1) {
-                frekuensi--
-                updateFrekuensi()
-            }
-        }
-        binding.btnTambahFrekuensi.setOnClickListener {
-            if (frekuensi < 6) {
-                frekuensi++
-                updateFrekuensi()
-            }
-        }
+        binding.btnSimpan.setOnClickListener { simpanObat() }
+    }
 
-        // Pilih jam minum
-        binding.cardJam.setOnClickListener {
-            tampilkanTimePicker()
-        }
+    private fun bentukTerpilih(): String {
+        val chip = binding.root.findViewById<Chip>(binding.cgBentuk.checkedChipId)
+        return chip?.text?.toString() ?: "Tablet"
+    }
 
-        // Simpan
-        binding.btnSimpan.setOnClickListener {
-            simpanObat()
+    private fun satuanDariBentuk(bentuk: String): String = when (bentuk.lowercase()) {
+        "sirup" -> "ml"
+        "kapsul" -> "kapsul"
+        else -> "tablet"
+    }
+
+    private fun updateSatuan() {
+        binding.tvSatuan.text = satuanDariBentuk(bentukTerpilih())
+    }
+
+    private fun updateKaliPerHari() {
+        binding.tvFrekuensi.text = "$kaliPerHari kali sehari"
+        binding.btnKurang.alpha = if (kaliPerHari == 1) 0.4f else 1f
+        binding.btnTambahFrekuensi.alpha = if (kaliPerHari == 3) 0.4f else 1f
+        updatePreviewJadwal()
+    }
+
+    // Hitung jam-jam otomatis dari jam mulai + berapa kali sehari
+    private fun hitungJadwal(jamMulai: Int, menitMulai: Int, kali: Int): List<String> {
+        val offsets = when (kali) {
+            2 -> listOf(0, 12)
+            3 -> listOf(0, 7, 14)
+            else -> listOf(0)
+        }
+        return offsets.map { off ->
+            val h = (jamMulai + off) % 24
+            String.format(Locale.getDefault(), "%02d:%02d", h, menitMulai)
         }
     }
 
-    private fun updateFrekuensi() {
-        binding.tvFrekuensi.text = "$frekuensi kali sehari"
-        binding.btnKurang.alpha = if (frekuensi == 1) 0.4f else 1f
-        binding.btnTambahFrekuensi.alpha = if (frekuensi == 6) 0.4f else 1f
+    private fun updatePreviewJadwal() {
+        val jadwal = hitungJadwal(jam, menit, kaliPerHari).joinToString(", ")
+        binding.tvPreviewJadwal.text = "Jadwal: $jadwal"
     }
 
     private fun tampilkanTimePicker() {
@@ -89,55 +113,54 @@ class TambahObatActivity : AppCompatActivity() {
             .setTimeFormat(TimeFormat.CLOCK_24H)
             .setHour(jam)
             .setMinute(menit)
-            .setTitleText("Pilih jam minum")
+            .setTitleText("Pilih jam mulai")
             .build()
-
         picker.addOnPositiveButtonClickListener {
             jam = picker.hour
             menit = picker.minute
             binding.tvJam.text = String.format(Locale.getDefault(), "%02d:%02d", jam, menit)
+            updatePreviewJadwal()
         }
         picker.show(supportFragmentManager, "timePicker")
     }
 
+    private fun frekuensiHariTerpilih(): Int {
+        val chip = binding.root.findViewById<Chip>(binding.cgFrekuensiHari.checkedChipId)
+        return when (chip?.text?.toString()) {
+            "Tiap 2 hari" -> 2
+            "Tiap 3 hari" -> 3
+            "Seminggu sekali" -> 7
+            else -> 1
+        }
+    }
+
     private fun simpanObat() {
         val nama = binding.etNama.text.toString().trim()
-        val dosis = binding.etDosis.text.toString().trim()
-        val stok = binding.etStok.text.toString().trim().toIntOrNull() ?: 0
+        val jumlah = binding.etJumlah.text.toString().trim().toIntOrNull() ?: 0
 
-        // Validasi input
         var valid = true
-        binding.tilNama.error = if (nama.isEmpty()) {
-            valid = false
-            "Nama obat wajib diisi"
-        } else null
-
-        binding.tilDosis.error = if (dosis.isEmpty()) {
-            valid = false
-            "Dosis wajib diisi"
-        } else null
-
-        binding.tilStok.error = if (stok <= 0) {
-            valid = false
-            "Isi stok lebih dari 0"
-        } else null
+        binding.tilNama.error = if (nama.isEmpty()) { valid = false; "Nama obat wajib diisi" } else null
+        binding.tilJumlah.error = if (jumlah <= 0) { valid = false; "Isi jumlah lebih dari 0" } else null
 
         if (!valid) {
             Snackbar.make(binding.root, "Lengkapi data obat dulu", Snackbar.LENGTH_SHORT).show()
             return
         }
 
-        val bentuk = binding.root.findViewById<Chip>(binding.cgBentuk.checkedChipId).text.toString()
-        val aturan = binding.root.findViewById<Chip>(binding.cgAturan.checkedChipId).text.toString()
-        val jamText = String.format(Locale.getDefault(), "%02d:%02d", jam, menit)
+        val bentuk = bentukTerpilih().lowercase()
+        val satuan = satuanDariBentuk(bentuk)
+        val frekuensiHari = frekuensiHariTerpilih()
+        val jamMulaiText = String.format(Locale.getDefault(), "%02d:%02d", jam, menit)
+        val jadwalText = hitungJadwal(jam, menit, kaliPerHari).joinToString(", ")
+        val aturan = binding.root.findViewById<Chip>(binding.cgAturan.checkedChipId)
+            ?.text?.toString() ?: "Setelah makan"
 
-        // ALERT DIALOG: konfirmasi simpan
         MaterialAlertDialogBuilder(this)
             .setTitle(if (isEdit) "Update obat?" else "Simpan obat?")
             .setMessage(
-                "$nama $dosis ($bentuk)\n" +
-                        "$aturan · $frekuensi kali sehari · $jamText\n" +
-                        "Stok: $stok"
+                "$nama ($bentuk)\n" +
+                        "$jumlah $satuan ${aturan.lowercase()} · $kaliPerHari kali sehari\n" +
+                        "Jadwal: $jadwalText"
             )
             .setPositiveButton("Ya") { dialog, _ ->
                 dialog.dismiss()
@@ -146,22 +169,21 @@ class TambahObatActivity : AppCompatActivity() {
                     try {
                         val obat = Obat(
                             nama = nama,
-                            dosis = dosis,
                             bentuk = bentuk,
+                            kaliPerHari = kaliPerHari,
+                            frekuensiHari = frekuensiHari,
+                            jumlahPerMinum = jumlah,
+                            satuan = satuan,
                             aturan = aturan,
-                            frekuensi = frekuensi,
-                            jam = jamText,
-                            stok = stok
+                            jamMulai = jamMulaiText
                         )
                         val api = RetrofitClient.service
-                        // PATCH kalau edit, POST kalau tambah
                         val res = if (isEdit) {
                             api.editObat(RetrofitClient.API_KEY, "eq.$editId", obat)
                         } else {
                             api.addObat(RetrofitClient.API_KEY, obat)
                         }
                         if (res.isSuccessful) {
-                            Log.e("Info Dialog", "Obat disimpan: $nama $dosis")
                             val pesan = if (isEdit) "Obat berhasil diupdate" else "Obat berhasil disimpan"
                             Toast.makeText(this@TambahObatActivity, pesan, Toast.LENGTH_SHORT).show()
                             finish()
@@ -174,32 +196,39 @@ class TambahObatActivity : AppCompatActivity() {
                     binding.btnSimpan.isEnabled = true
                 }
             }
-            .setNegativeButton("Batal") { dialog, _ ->
-                dialog.dismiss()
-            }
+            .setNegativeButton("Batal") { dialog, _ -> dialog.dismiss() }
             .show()
     }
 
-    // Isi form dengan data obat yang akan diubah
     private fun isiFormEdit() {
         binding.etNama.setText(intent.getStringExtra("nama"))
-        binding.etDosis.setText(intent.getStringExtra("dosis"))
-        binding.etStok.setText(intent.getIntExtra("stok", 0).toString())
-        frekuensi = intent.getIntExtra("frekuensi", 1)
+        binding.etJumlah.setText(intent.getIntExtra("jumlah_per_minum", 1).toString())
+        kaliPerHari = intent.getIntExtra("kali_per_hari", 1)
+        updateKaliPerHari()
 
-        val jamStr = intent.getStringExtra("jam") ?: "13:00"
+        val jamStr = intent.getStringExtra("jam_mulai") ?: "07:00"
         val bagian = jamStr.split(":")
-        jam = bagian.getOrNull(0)?.toIntOrNull() ?: 13
+        jam = bagian.getOrNull(0)?.toIntOrNull() ?: 7
         menit = bagian.getOrNull(1)?.toIntOrNull() ?: 0
-        binding.tvJam.text = jamStr
+        binding.tvJam.text = String.format(Locale.getDefault(), "%02d:%02d", jam, menit)
+        updatePreviewJadwal()
 
         pilihChip(binding.cgBentuk, intent.getStringExtra("bentuk"))
+        updateSatuan()
+
         pilihChip(binding.cgAturan, intent.getStringExtra("aturan"))
+
+        val fh = intent.getIntExtra("frekuensi_hari", 1)
+        val chipFrek = when (fh) {
+            2 -> "Tiap 2 hari"
+            3 -> "Tiap 3 hari"
+            7 -> "Seminggu sekali"
+            else -> "Tiap hari"
+        }
+        pilihChip(binding.cgFrekuensiHari, chipFrek)
 
         binding.tvJudul.text = "Edit obat"
         binding.btnSimpan.text = "Update obat"
-
-        binding.btnSimpan.text = "Update Obat"
     }
 
     private fun pilihChip(group: ChipGroup, teks: String?) {

@@ -77,87 +77,12 @@
                     android:textSize="16sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Dosis + Stok -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Dosis"
-                        android:textColor="@color/mr_ink"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/tilDosis"
-                        style="@style/InputMediRemind"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etDosis"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:hint="Contoh: 5 mg"
-                            android:inputType="text"
-                            android:maxLines="1"
-                            android:textColor="@color/mr_ink"
-                            android:textSize="16sp" />
-                    </com.google.android.material.textfield.TextInputLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Stok (jumlah)"
-                        android:textColor="@color/mr_ink"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/tilStok"
-                        style="@style/InputMediRemind"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etStok"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:hint="Contoh: 30"
-                            android:inputType="number"
-                            android:maxLines="1"
-                            android:textColor="@color/mr_ink"
-                            android:textSize="16sp" />
-                    </com.google.android.material.textfield.TextInputLayout>
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Bentuk obat -->
+            <!-- Jenis obat -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Bentuk obat"
+                android:text="Jenis obat"
                 android:textColor="@color/mr_ink"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -192,14 +117,53 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Sirup" />
+            </com.google.android.material.chip.ChipGroup>
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipTetes"
-                    style="@style/ChipMediRemind"
+            <!-- Jumlah sekali minum -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Jumlah sekali minum"
+                android:textColor="@color/mr_ink"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilJumlah"
+                    style="@style/InputMediRemind"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etJumlah"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Contoh: 1"
+                        android:inputType="number"
+                        android:maxLines="1"
+                        android:textColor="@color/mr_ink"
+                        android:textSize="16sp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:id="@+id/tvSatuan"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tetes" />
-            </com.google.android.material.chip.ChipGroup>
+                    android:layout_marginStart="12dp"
+                    android:text="tablet"
+                    android:textColor="@color/mr_ink"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <!-- Aturan minum -->
             <TextView
@@ -234,21 +198,14 @@
                     android:layout_height="wrap_content"
                     android:checked="true"
                     android:text="Setelah makan" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipBebas"
-                    style="@style/ChipMediRemind"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Bebas" />
             </com.google.android.material.chip.ChipGroup>
 
-            <!-- Frekuensi per hari -->
+            <!-- Berapa kali sehari -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Frekuensi per hari"
+                android:text="Berapa kali sehari"
                 android:textColor="@color/mr_ink"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -276,7 +233,7 @@
                         android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
-                        android:contentDescription="Kurangi frekuensi"
+                        android:contentDescription="Kurangi"
                         android:focusable="true"
                         android:gravity="center"
                         android:text="−"
@@ -300,7 +257,7 @@
                         android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
-                        android:contentDescription="Tambah frekuensi"
+                        android:contentDescription="Tambah"
                         android:focusable="true"
                         android:gravity="center"
                         android:text="+"
@@ -309,12 +266,70 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Jam minum -->
+            <!-- Seberapa sering -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Seberapa sering"
+                android:textColor="@color/mr_ink"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgFrekuensiHari"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTiapHari"
+                    style="@style/ChipMediRemind"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Tiap hari" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipDuaHari"
+                    style="@style/ChipMediRemind"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tiap 2 hari" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTigaHari"
+                    style="@style/ChipMediRemind"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tiap 3 hari" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipSeminggu"
+                    style="@style/ChipMediRemind"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Seminggu sekali" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Jam mulai -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Jam mulai"
+                android:textColor="@color/mr_ink"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardJam"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:clickable="true"
                 android:focusable="true"
                 app:cardBackgroundColor="@color/mr_mint"
@@ -344,7 +359,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Jam minum"
+                            android:text="Jam mulai"
                             android:textColor="@color/mr_ink_soft"
                             android:textSize="13sp" />
 
@@ -352,7 +367,7 @@
                             android:id="@+id/tvJam"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="13:00"
+                            android:text="07:00"
                             android:textColor="@color/mr_ink"
                             android:textSize="20sp"
                             android:textStyle="bold" />
@@ -367,6 +382,16 @@
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Preview jadwal otomatis -->
+            <TextView
+                android:id="@+id/tvPreviewJadwal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Jadwal: 07:00"
+                android:textColor="@color/mr_ink_soft"
+                android:textSize="14sp" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

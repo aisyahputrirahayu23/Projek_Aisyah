@@ -1,40 +1,35 @@
-package com.example.projek_aisyah.obat
+package com.example.projek_aisyah.Jadwal
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
-import com.example.projek_aisyah.R
 import com.example.projek_aisyah.TambahObatActivity
-import com.example.projek_aisyah.data.AppDatabase
 import com.example.projek_aisyah.data.api.RetrofitClient
-import com.example.projek_aisyah.data.entity.ObatEntity
 import com.example.projek_aisyah.data.model.Obat
-import com.example.projek_aisyah.data.model.Riwayat
 import com.example.projek_aisyah.databinding.FragmentTabObatBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.projek_aisyah.notifikasi.PenjadwalAlarm
+import com.example.projek_aisyah.obat.ObatAdapter
 import kotlinx.coroutines.launch
-import java.util.Date
-import java.util.Locale
-import java.text.SimpleDateFormat
 
-class TabObatFragment : Fragment() {
+class SemuaFragment : Fragment(), PencarianObat {
 
     private var _binding: FragmentTabObatBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var obatAdapter: ObatAdapter
-    private val obatList = mutableListOf<Obat>()
+    private val semuaHasil = mutableListOf<Obat>()   // semua obat di tab ini (sebelum dicari)
+    private val obatList = mutableListOf<Obat>()     // yang tampil (sesudah dicari)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         _binding = FragmentTabObatBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -44,7 +39,7 @@ class TabObatFragment : Fragment() {
 
         obatAdapter = ObatAdapter(
             obatList,
-            onItemClick = { selected -> catatMinum(selected) },
+            onItemClick = { selected -> bukaFormEdit(selected) },
             onDelete = { selected -> deleteObat(selected) },
             onEdit = { selected -> bukaFormEdit(selected) }
         )
@@ -61,20 +56,18 @@ class TabObatFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        // Muat ulang agar obat baru langsung tampil setelah kembali dari form
         if (_binding != null) fetchObat()
     }
 
-    // GET /obat
+    // GET /obat lalu ambil obat untuk tab ini
     private fun fetchObat() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val result = RetrofitClient.service.getObat(RetrofitClient.API_KEY)
                 if (_binding == null) return@launch
-                obatList.clear()
-                obatList.addAll(result)
-                obatAdapter.notifyDataSetChanged()
-                binding.tvKosong.visibility = if (obatList.isEmpty()) View.VISIBLE else View.GONE
+                semuaHasil.clear()
+                semuaHasil.addAll(result)                 // <- baris yang beda di tiap tab
+                terapkanPencarian(ambilKataKunci())
             } catch (e: Exception) {
                 if (_binding != null)
                     Toast.makeText(requireContext(), "Gagal memuat data obat", Toast.LENGTH_SHORT).show()
@@ -82,13 +75,36 @@ class TabObatFragment : Fragment() {
         }
     }
 
-    // DELETE /obat?id=eq.N
+    // Dipanggil JadwalFragment setiap isi kolom pencarian berubah
+    override fun cari(kataKunci: String) {
+        if (_binding != null) terapkanPencarian(kataKunci)
+    }
+
+    // Kata kunci yang sedang diketik di halaman Obat
+    private fun ambilKataKunci(): String = (parentFragment as? JadwalFragment)?.kataKunci ?: ""
+
+    // Saring berdasarkan nama obat (huruf besar/kecil tidak berpengaruh)
+    private fun terapkanPencarian(kataKunci: String) {
+        obatList.clear()
+        obatList.addAll(semuaHasil.filter { it.nama.contains(kataKunci, ignoreCase = true) })
+        obatAdapter.notifyDataSetChanged()
+
+        binding.tvKosong.visibility = if (obatList.isEmpty()) View.VISIBLE else View.GONE
+        binding.tvKosong.text =
+            if (semuaHasil.isEmpty()) "Belum ada obat.\nTekan + untuk menambahkan."
+            else "Obat tidak ditemukan"
+    }
+
     private fun deleteObat(obat: Obat) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val res = RetrofitClient.service.deleteObat(RetrofitClient.API_KEY, "eq.${obat.id}")
-                if (res.isSuccessful) fetchObat()
-                else Toast.makeText(requireContext(), "Gagal: ${res.code()}", Toast.LENGTH_SHORT).show()
+                if (res.isSuccessful) {
+                    fetchObat()
+                    PenjadwalAlarm.jadwalkanSemua(requireContext().applicationContext)
+                } else {
+                    Toast.makeText(requireContext(), "Gagal: ${res.code()}", Toast.LENGTH_SHORT).show()
+                }
             } catch (e: Exception) {
                 if (_binding != null)
                     Toast.makeText(requireContext(), "Koneksi gagal", Toast.LENGTH_SHORT).show()
@@ -96,54 +112,18 @@ class TabObatFragment : Fragment() {
         }
     }
 
-    // Buka form dengan membawa data lama
     private fun bukaFormEdit(obat: Obat) {
         val intent = Intent(requireContext(), TambahObatActivity::class.java).apply {
             putExtra("id", obat.id ?: -1L)
             putExtra("nama", obat.nama)
-            putExtra("dosis", obat.dosis)
             putExtra("bentuk", obat.bentuk)
+            putExtra("kali_per_hari", obat.kaliPerHari)
+            putExtra("frekuensi_hari", obat.frekuensiHari)
+            putExtra("jumlah_per_minum", obat.jumlahPerMinum)
             putExtra("aturan", obat.aturan)
-            putExtra("frekuensi", obat.frekuensi)
-            putExtra("jam", obat.jam)
-            putExtra("stok", obat.stok)
+            putExtra("jam_mulai", obat.jamMulai)
         }
         startActivity(intent)
-    }
-
-    // Ketuk kartu obat -> catat ke tabel riwayat
-    private fun catatMinum(obat: Obat) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(obat.nama)
-            .setMessage("${obat.dosis} · ${obat.aturan} · ${obat.frekuensi}x sehari · ${obat.jam}\n\nCatat ke riwayat?")
-            .setPositiveButton("Sudah diminum") { _, _ -> simpanRiwayat(obat, "Diminum") }
-            .setNeutralButton("Tunda") { _, _ -> simpanRiwayat(obat, "Tertunda") }
-            .setNegativeButton("Batal", null)
-            .show()
-    }
-
-    // POST /riwayat
-    private fun simpanRiwayat(obat: Obat, status: String) {
-        val tanggal = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-        val jamSekarang = SimpleDateFormat("HH:mm", Locale.US).format(Date())
-        val riwayat = Riwayat(
-            obatId = obat.id,
-            namaObat = "${obat.nama} ${obat.dosis}",
-            tanggal = tanggal,
-            jam = jamSekarang,
-            status = status,
-            catatan = obat.aturan
-        )
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val res = RetrofitClient.service.addRiwayat(RetrofitClient.API_KEY, riwayat)
-                val pesan = if (res.isSuccessful) "Riwayat tersimpan: $status" else "Gagal: ${res.code()}"
-                if (_binding != null) Toast.makeText(requireContext(), pesan, Toast.LENGTH_SHORT).show()
-            } catch (e: Exception) {
-                if (_binding != null)
-                    Toast.makeText(requireContext(), "Koneksi gagal", Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 
     override fun onDestroyView() {

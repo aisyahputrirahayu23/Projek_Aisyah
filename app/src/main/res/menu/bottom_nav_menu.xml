@@ -5,6 +5,10 @@
         android:icon="@drawable/ic_beranda"
         android:title="Beranda" />
     <item
+        android:id="@+id/obat"
+        android:icon="@drawable/ic_box"
+        android:title="Obat" />
+    <item
         android:id="@+id/jadwal"
         android:icon="@drawable/ic_jadwal"
         android:title="Jadwal" />

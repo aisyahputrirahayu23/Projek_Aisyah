@@ -62,6 +62,14 @@ interface MediRemindApiService {
     ): Response<Unit>
 
     @Headers("Content-Profile: mobile")
+    @PATCH("riwayat")
+    suspend fun editRiwayat(
+        @Header("apikey") apiKey: String,
+        @Query("id") idFilter: String,
+        @Body body: Riwayat
+    ): Response<Unit>
+
+    @Headers("Content-Profile: mobile")
     @DELETE("riwayat")
     suspend fun deleteRiwayat(
         @Header("apikey") apiKey: String,

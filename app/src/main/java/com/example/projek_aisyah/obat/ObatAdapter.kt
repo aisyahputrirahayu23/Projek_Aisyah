@@ -1,12 +1,10 @@
 package com.example.projek_aisyah.obat
 
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.projek_aisyah.R
-import com.example.projek_aisyah.data.entity.ObatEntity
 import com.example.projek_aisyah.data.model.Obat
 import com.example.projek_aisyah.databinding.ItemObatBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -21,10 +19,7 @@ class ObatAdapter(
     inner class ObatViewHolder(val binding: ItemObatBinding) :
         RecyclerView.ViewHolder(binding.root)
 
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): ObatViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ObatViewHolder {
         val binding = ItemObatBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
@@ -39,24 +34,16 @@ class ObatAdapter(
             tvEmoji.text = when (item.bentuk.lowercase()) {
                 "kapsul" -> "🧴"
                 "sirup" -> "🧪"
-                "salep" -> "🩹"
-                "tetes" -> "💧"
-                "suntik" -> "💉"
                 else -> "💊"
             }
             tvNamaObat.text = item.nama
-            tvDosisObat.text = "${item.dosis} · ${item.bentuk}"
+            tvDosisObat.text = "${item.infoDosis} · ${item.kaliPerHari}x sehari"
 
-            // Isi SEMUA kondisi (if dan else), karena baris didaur ulang
-            if (item.stok <= 3) {
-                tvStok.text = "Menipis: ${item.stok}"
-                tvStok.setTextColor(ContextCompat.getColor(context, R.color.mr_coral_text))
-                pillStok.setCardBackgroundColor(ContextCompat.getColor(context, R.color.mr_coral_soft))
-            } else {
-                tvStok.text = "Stok: ${item.stok}"
-                tvStok.setTextColor(ContextCompat.getColor(context, R.color.mr_green_text))
-                pillStok.setCardBackgroundColor(ContextCompat.getColor(context, R.color.mr_green_soft))
-            }
+            // Pill: jam mulai minum (ganti badge stok lama)
+            val jamMulai = (item.jamMulai ?: "").take(5)   // "07:00:00" -> "07:00"
+            tvStok.text = if (jamMulai.isNotEmpty()) "Mulai $jamMulai" else "Belum diatur"
+            tvStok.setTextColor(ContextCompat.getColor(context, R.color.mr_teal_dark))
+            pillStok.setCardBackgroundColor(ContextCompat.getColor(context, R.color.mr_mint))
 
             root.setOnClickListener { onItemClick(item) }
 
@@ -74,7 +61,6 @@ class ObatAdapter(
                     .show()
             }
         }
-        Log.d("ObatAdapter", "onBindViewHolder posisi $position: ${item.nama}")
     }
 
     override fun getItemCount(): Int = obatList.size
