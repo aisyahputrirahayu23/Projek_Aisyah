@@ -9,7 +9,10 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import com.example.projek_aisyah.InfoOffline
 import com.example.projek_aisyah.TambahObatActivity
+import com.example.projek_aisyah.data.MediRepository
+import com.example.projek_aisyah.data.Sesi
 import com.example.projek_aisyah.data.api.RetrofitClient
 import com.example.projek_aisyah.data.model.Obat
 import com.example.projek_aisyah.databinding.FragmentTabObatBinding
@@ -63,11 +66,12 @@ class TabletFragment : Fragment(), PencarianObat {
     private fun fetchObat() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val result = RetrofitClient.service.getObat(RetrofitClient.API_KEY)
+                val result = MediRepository.ambilObat(requireContext())
                 if (_binding == null) return@launch
                 semuaHasil.clear()
                 semuaHasil.addAll(result.filter { it.bentuk.equals("Tablet", ignoreCase = true) })                // <- baris yang beda di tiap tab
                 terapkanPencarian(ambilKataKunci())
+                InfoOffline.tampilkan(binding.root)
             } catch (e: Exception) {
                 if (_binding != null)
                     Toast.makeText(requireContext(), "Gagal memuat data obat", Toast.LENGTH_SHORT).show()

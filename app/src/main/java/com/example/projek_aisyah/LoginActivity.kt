@@ -1,75 +1,111 @@
 package com.example.projek_aisyah
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
-import android.widget.Button
-import android.widget.EditText
+import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import com.example.projek_aisyah.data.Keamanan
+import com.example.projek_aisyah.data.Sesi
+import com.example.projek_aisyah.data.api.RetrofitClient
 import com.example.projek_aisyah.databinding.ActivityLoginBinding
+import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
-    private lateinit var binding: ActivityLoginBinding // tambah
+
+    private lateinit var binding: ActivityLoginBinding
+
+    // Menerima hasil dari halaman Daftar (username yang baru dibuat)
+    private val daftarLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { hasil ->
+            if (hasil.resultCode == Activity.RESULT_OK) {
+                val username = hasil.data?.getStringExtra("username").orEmpty()
+                binding.etUsername.setText(username)
+                binding.etPassword.text = null
+                binding.etPassword.requestFocus()
+                Snackbar.make(binding.root, "Akun berhasil dibuat, silakan login", Snackbar.LENGTH_LONG).show()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        binding = ActivityLoginBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        binding = ActivityLoginBinding.inflate(layoutInflater) // tambah
-        setContentView(binding.root) // ubah
-//        setContentView(R.layout.activity_login)
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+        // systemBars + ime: konten ikut naik saat keyboard muncul
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
 
-        // Kode ini harus selalu dipanggil saat butuh akses "user_pref"
-        val sharedPref = getSharedPreferences("user_pref", MODE_PRIVATE) // sharedPref itu brankas
-        // Kondisi jika isLogin bernilai true
-//        val isLogin = sharedPref.getBoolean("isLogin", false)
-//        if (isLogin) {
-//            startActivity(Intent(this, MainActivity::class.java))
-//            finish()
-//            return
-//        }
+        binding.btnLogin.setOnClickListener { prosesLogin() }
 
-        binding.btnLogin.setOnClickListener {
-            val email = binding.editEmail.text.toString()
-            val password = binding.editPassword.text.toString()
-
-            if (email.isNotEmpty() && email == password) {
-                val editor = sharedPref.edit() // jika bisa login maka disimpan ke sharedpref
-                editor.putBoolean("isLogin", true)
-                editor.putString("username", email)
-                editor.apply()
-
-                startActivity(Intent(this, BaseActivity::class.java))
-                finish()
-            } else {
-                AlertDialog.Builder(this)
-                    .setTitle("Login Gagal")
-                    .setMessage("Silahkan coba lagi")
-                    .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
-                    .show()
-            }
-
-//            // tambah: membuat halaman ke activity lain biar bisa berinteraksi
-//            val intent = Intent(this@LoginActivity, MainActivity::class.java)
-//            intent.putExtra("nama", "Aisyah Putri Rahayu")
-//            intent.putExtra("umur", 20)
-//            startActivity(intent)
-//
-//            Log.d("Email: ", email)
-//            Log.d("Password: ", password)
-//
-//            Toast.makeText(this, "Login Berhasil!\nEmail: $email Password: $password", Toast.LENGTH_LONG).show()
+        // Tekan "Done" di keyboard langsung login
+        binding.etPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                prosesLogin()
+                true
+            } else false
         }
+
+        binding.tvKeDaftar.setOnClickListener {
+            daftarLauncher.launch(Intent(this, DaftarActivity::class.java))
+        }
+    }
+
+    private fun prosesLogin() {
+        val username = binding.etUsername.text.toString().trim()
+        val password = binding.etPassword.text.toString()
+
+        binding.tilUsername.error = null
+        binding.tilPassword.error = null
+
+        if (username.isEmpty()) {
+            binding.tilUsername.error = "Username wajib diisi"
+            return
+        }
+        if (password.isEmpty()) {
+            binding.tilPassword.error = "Password wajib diisi"
+            return
+        }
+
+        setLoading(true)
+        lifecycleScope.launch {
+            try {
+                // Password di-hash dulu, lalu dicocokkan dengan hash di database
+                val hasil = RetrofitClient.service.login(
+                    RetrofitClient.API_KEY,
+                    "eq.$username",
+                    "eq.${Keamanan.hash(password)}"
+                )
+
+                if (hasil.isNotEmpty()) {
+                    Sesi.simpan(this@LoginActivity, hasil[0])
+                    startActivity(Intent(this@LoginActivity, BaseActivity::class.java))
+                    finish()
+                } else {
+                    binding.tilPassword.error = "Username atau password salah"
+                    setLoading(false)
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@LoginActivity, "Gagal terhubung ke server", Toast.LENGTH_SHORT).show()
+                setLoading(false)
+            }
+        }
+    }
+
+    // Tombol dimatikan saat proses, supaya tidak diklik berkali-kali
+    private fun setLoading(loading: Boolean) {
+        binding.btnLogin.isEnabled = !loading
+        binding.btnLogin.text = if (loading) "Memproses..." else "Login"
     }
 }

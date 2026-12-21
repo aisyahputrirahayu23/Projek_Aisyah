@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Versi gelap warna MediRemind. Nama harus sama dengan values/colors.xml -->
+    <color name="mr_teal">#14909B</color>
+    <color name="mr_teal_dark">#8FD6DB</color>
+    <color name="mr_mint">#1E4744</color>
+    <color name="mr_coral">#F2806A</color>
+    <color name="mr_bg">#0E1719</color>
+    <color name="mr_card">#18252A</color>
+    <color name="mr_ink">#E4EEEF</color>
+    <color name="mr_ink_soft">#9BB1B4</color>
+    <color name="mr_stroke">#35494D</color>
+
+    <color name="mr_green">#3DBA82</color>
+    <color name="mr_green_soft">#163A2B</color>
+    <color name="mr_green_text">#86DDB3</color>
+
+    <color name="mr_coral_soft">#4A2A23</color>
+    <color name="mr_coral_text">#FFB7A6</color>
+
+    <color name="mr_gray_soft">#25363A</color>
+    <color name="mr_gray_text">#B7CACD</color>
+
+    <color name="mr_yellow">#F0B429</color>
+    <color name="mr_yellow_soft">#463A12</color>
+    <color name="mr_yellow_text">#FFD978</color>
+
+    <color name="mr_red">#E5675A</color>
+    <color name="mr_red_soft">#4A1F1B</color>
+    <color name="mr_red_text">#FFA096</color>
+</resources>

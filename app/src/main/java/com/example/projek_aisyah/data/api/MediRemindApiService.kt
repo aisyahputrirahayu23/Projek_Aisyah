@@ -2,6 +2,7 @@ package com.example.projek_aisyah.data.api
 
 import com.example.projek_aisyah.data.model.Obat
 import com.example.projek_aisyah.data.model.Riwayat
+import com.example.projek_aisyah.data.model.Pengguna
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -14,11 +15,50 @@ import retrofit2.http.Query
 
 interface MediRemindApiService {
 
+    // ---------- PENGGUNA ----------
+    // Login: cari baris yang username DAN hash password-nya cocok.
+    // select tidak mengambil kolom password, jadi hash tidak ikut dikirim balik.
+    @Headers("Accept-Profile: mobile")
+    @GET("pengguna")
+    suspend fun login(
+        @Header("apikey") apiKey: String,
+        @Query("username") username: String,
+        @Query("password") password: String,
+        @Query("select") columns: String = "id,email,username"
+    ): List<Pengguna>
+
+    // Daftar akun baru
+    @Headers("Content-Profile: mobile")
+    @POST("pengguna")
+    suspend fun daftar(
+        @Header("apikey") apiKey: String,
+        @Body body: Pengguna
+    ): Response<Unit>
+
+    // Ambil data 1 pengguna (buat Profil)
+    @Headers("Accept-Profile: mobile")
+    @GET("pengguna")
+    suspend fun getPengguna(
+        @Header("apikey") apiKey: String,
+        @Query("id") idFilter: String,
+        @Query("select") columns: String = "id,email,username"
+    ): List<Pengguna>
+
+    // Ubah data pengguna (dipakai untuk ganti username)
+    @Headers("Content-Profile: mobile")
+    @PATCH("pengguna")
+    suspend fun editPengguna(
+        @Header("apikey") apiKey: String,
+        @Query("id") idFilter: String,
+        @Body body: Pengguna
+    ): Response<Unit>
+
     // ---------- OBAT ----------
     @Headers("Accept-Profile: mobile")
     @GET("obat")
     suspend fun getObat(
         @Header("apikey") apiKey: String,
+        @Query("pengguna_id") penggunaFilter: String,
         @Query("select") columns: String = "*",
         @Query("order") order: String = "id.desc"
     ): List<Obat>
@@ -50,6 +90,7 @@ interface MediRemindApiService {
     @GET("riwayat")
     suspend fun getRiwayat(
         @Header("apikey") apiKey: String,
+        @Query("pengguna_id") penggunaFilter: String,
         @Query("select") columns: String = "*",
         @Query("order") order: String = "id.desc"
     ): List<Riwayat>

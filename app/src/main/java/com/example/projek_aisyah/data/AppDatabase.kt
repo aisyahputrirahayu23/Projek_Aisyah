@@ -5,16 +5,19 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.projek_aisyah.data.dao.ObatDao
+import com.example.projek_aisyah.data.dao.RiwayatDao
 import com.example.projek_aisyah.data.entity.ObatEntity
+import com.example.projek_aisyah.data.entity.RiwayatEntity
 
 @Database(
-    entities = [ObatEntity::class],
-    version = 1,
+    entities = [ObatEntity::class, RiwayatEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun obatDao(): ObatDao
+    abstract fun riwayatDao(): RiwayatDao
 
     companion object {
         @Volatile
@@ -26,7 +29,11 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "mediremind_db"
-                ).build().also { INSTANCE = it }
+                )
+                    // Struktur tabel berubah dari versi 1: tabel lama dibuang
+                    .fallbackToDestructiveMigration(true)
+                    .build()
+                    .also { INSTANCE = it }
             }
     }
 }

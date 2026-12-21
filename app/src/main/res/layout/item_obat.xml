@@ -28,6 +28,7 @@
         android:contentDescription="Hapus obat"
         android:padding="6dp"
         android:src="@drawable/ic_delete"
+        app:tint="@color/mr_ink_soft"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 

@@ -5,6 +5,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.example.projek_aisyah.data.MediRepository
+import com.example.projek_aisyah.data.Pengaturan
+import com.example.projek_aisyah.data.Sesi
 import com.example.projek_aisyah.data.api.RetrofitClient
 import com.example.projek_aisyah.data.model.Riwayat
 import java.text.SimpleDateFormat
@@ -13,9 +16,6 @@ import java.util.Locale
 
 object AksiPengingat {
 
-    // Jeda tunda dan batas Terlewat otomatis (menit).
-    // Buat ngetes boleh diganti 1 dulu biar gak nunggu lama, nanti balikin ke 10.
-    private const val JEDA_MENIT = 10
 
     private const val REQ_TUNDA = 3000
     private const val REQ_BATAS = 5000
@@ -23,8 +23,8 @@ object AksiPengingat {
     private fun jamSekarang() = SimpleDateFormat("HH:mm", Locale.US).format(Date())
 
     // Catatan riwayat yang sudah ada untuk slot ini, per obat
-    private suspend fun riwayatSlot(slot: SlotPengingat): Map<Long, Riwayat> =
-        RetrofitClient.service.getRiwayat(RetrofitClient.API_KEY)
+    private suspend fun riwayatSlot(context: Context, slot: SlotPengingat): Map<Long, Riwayat> =
+        MediRepository.ambilRiwayat(context)
             .filter { it.tanggal == slot.tanggal && it.jam.take(5) == slot.jam && it.obatId != null }
             .groupBy { it.obatId!! }
             .mapValues { (_, daftar) -> daftar.firstOrNull { it.status == "Diminum" } ?: daftar.first() }
@@ -32,18 +32,19 @@ object AksiPengingat {
     // Simpan status semua obat di slot (PATCH kalau barisnya sudah ada, POST kalau belum).
     // Obat yang sudah Diminum tidak ditimpa.
     private suspend fun simpanStatus(
+        context: Context,
         slot: SlotPengingat,
         status: String,
         catatan: (String) -> String
     ): Boolean {
         return try {
-            val api = RetrofitClient.service
-            val ada = riwayatSlot(slot)
+            val ada = riwayatSlot(context, slot)
             var semuaOk = true
             slot.obatIds.forEachIndexed { i, id ->
                 val lama = ada[id]
                 if (lama?.status == "Diminum") return@forEachIndexed
                 val baru = Riwayat(
+                    penggunaId = Sesi.penggunaId(context),
                     obatId = id,
                     namaObat = slot.nama[i],
                     tanggal = slot.tanggal,
@@ -51,12 +52,7 @@ object AksiPengingat {
                     status = status,
                     catatan = catatan(slot.info.getOrElse(i) { "" })
                 )
-                val res = if (lama?.id != null) {
-                    api.editRiwayat(RetrofitClient.API_KEY, "eq.${lama.id}", baru)
-                } else {
-                    api.addRiwayat(RetrofitClient.API_KEY, baru)
-                }
-                if (!res.isSuccessful) semuaOk = false
+                if (!MediRepository.simpanRiwayat(context, baru, lama?.id)) semuaOk = false
             }
             semuaOk
         } catch (e: Exception) {
@@ -68,7 +64,7 @@ object AksiPengingat {
     suspend fun sudahMinum(context: Context, slot: SlotPengingat): Boolean {
         batalkanAlarmSlot(context, slot)
         val jam = jamSekarang()
-        return simpanStatus(slot, "Diminum") { info ->
+        return simpanStatus(context, slot, "Diminum") { info ->
             if (slot.tundaKe > 0) "$info · ditunda, diminum jam $jam" else "$info · diminum jam $jam"
         }
     }
@@ -77,26 +73,26 @@ object AksiPengingat {
     suspend fun tunda(context: Context, slot: SlotPengingat): Boolean {
         pasangAlarm(context, slot.copy(tundaKe = slot.tundaKe + 1), AlarmReceiver.MODE_TUNDA, REQ_TUNDA)
         val jam = jamSekarang()
-        return simpanStatus(slot, "Tertunda") { info -> "$info · ditunda ke-${slot.tundaKe + 1} ($jam)" }
+        return simpanStatus(context, slot, "Tertunda") { info -> "$info · ditunda ke-${slot.tundaKe + 1} ($jam)" }
     }
 
     // Tombol "Lewati"
     suspend fun lewati(context: Context, slot: SlotPengingat): Boolean {
         batalkanAlarmSlot(context, slot)
         val jam = jamSekarang()
-        return simpanStatus(slot, "Terlewat") { info -> "$info · dilewati jam $jam" }
+        return simpanStatus(context, slot, "Terlewat") { info -> "$info · dilewati jam $jam" }
     }
 
     // 10 menit setelah pengingat ke-4 tetap tidak direspon
     suspend fun terlewatOtomatis(context: Context, slot: SlotPengingat) {
         NotifPengingat.tutup(context, slot)
-        simpanStatus(slot, "Terlewat") { info -> "$info · tidak direspon setelah 3x tunda" }
+        simpanStatus(context, slot, "Terlewat") { info -> "$info · tidak direspon setelah 3x tunda" }
     }
 
     // Buang obat yang ternyata sudah Diminum. null = semua sudah diminum.
-    suspend fun saringBelumDiminum(slot: SlotPengingat): SlotPengingat? {
+    suspend fun saringBelumDiminum(context: Context, slot: SlotPengingat): SlotPengingat? {
         val ada = try {
-            riwayatSlot(slot)
+            riwayatSlot(context, slot)
         } catch (e: Exception) {
             return slot   // tidak ada internet: tampilkan semua saja
         }
@@ -113,7 +109,7 @@ object AksiPengingat {
         pasangAlarm(context, slot, AlarmReceiver.MODE_BATAS, REQ_BATAS)
     }
 
-    // Alarm JEDA_MENIT dari sekarang
+    // Alarm sesuai lama tunda dari sekarang
     private fun pasangAlarm(context: Context, slot: SlotPengingat, mode: String, reqDasar: Int) {
         val intent = slot.isiKe(Intent(context, AlarmReceiver::class.java))
             .putExtra(AlarmReceiver.EXTRA_MODE, mode)
@@ -121,7 +117,7 @@ object AksiPengingat {
             context, reqDasar + slot.menit, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val waktu = System.currentTimeMillis() + JEDA_MENIT * 60 * 1000L
+        val waktu = System.currentTimeMillis() + Pengaturan.lamaTunda(context) * 60 * 1000L
         val am = context.getSystemService(AlarmManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, waktu, pi)

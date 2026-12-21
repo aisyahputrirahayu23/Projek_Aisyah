@@ -4,6 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class Obat(
     val id: Long? = null,
+    @SerializedName("pengguna_id") val penggunaId: Long? = null,
     val nama: String,
     val bentuk: String,
     @SerializedName("kali_per_hari") val kaliPerHari: Int,

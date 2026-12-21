@@ -1,24 +1,24 @@
 package com.example.projek_aisyah.data.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.projek_aisyah.data.entity.ObatEntity
 
 @Dao
 interface ObatDao {
 
-    @Query("SELECT * FROM obat ORDER BY jam ASC")
-    suspend fun getAll(): List<ObatEntity>
+    @Query("SELECT * FROM obat WHERE penggunaId = :penggunaId ORDER BY id DESC")
+    suspend fun getByPengguna(penggunaId: Long): List<ObatEntity>
 
-    @Insert
-    suspend fun insert(obat: ObatEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(daftar: List<ObatEntity>)
 
-    @Delete
-    suspend fun delete(obat: ObatEntity)
+    @Query("DELETE FROM obat WHERE penggunaId = :penggunaId")
+    suspend fun hapusPengguna(penggunaId: Long)
 
-    // Untuk badge "stok menipis" (stok <= 3, sama dengan aturan di adapter)
-    @Query("SELECT COUNT(*) FROM obat WHERE stok <= 3")
-    suspend fun countMenipis(): Int
+    // Dipakai saat logout
+    @Query("DELETE FROM obat")
+    suspend fun hapusSemua()
 }

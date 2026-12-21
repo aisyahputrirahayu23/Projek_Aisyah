@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.projek_aisyah.data.Pengaturan
 import com.example.projek_aisyah.databinding.ActivityPengingatBinding
 import com.example.projek_aisyah.databinding.ItemPengingatObatBinding
 import kotlinx.coroutines.launch
@@ -37,8 +38,10 @@ class PengingatActivity : AppCompatActivity() {
         binding.btnSudahMinum.setOnClickListener {
             jalankan("Tercatat sudah diminum") { AksiPengingat.sudahMinum(applicationContext, it) }
         }
+        val menitTunda = Pengaturan.lamaTunda(this)
+        binding.btnTunda.text = "Tunda $menitTunda menit"
         binding.btnTunda.setOnClickListener {
-            jalankan("Diingatkan lagi 10 menit lagi") { AksiPengingat.tunda(applicationContext, it) }
+            jalankan("Diingatkan lagi $menitTunda menit lagi") { AksiPengingat.tunda(applicationContext, it) }
         }
         binding.btnLewati.setOnClickListener {
             jalankan("Dosis dilewati") { AksiPengingat.lewati(applicationContext, it) }
@@ -66,7 +69,7 @@ class PengingatActivity : AppCompatActivity() {
 
         // Perbarui dari Supabase: buang yang sudah diminum + hitung dosis hari ini
         lifecycleScope.launch {
-            val sisa = AksiPengingat.saringBelumDiminum(s)
+            val sisa = AksiPengingat.saringBelumDiminum(applicationContext, s)
             if (sisa == null) {
                 Toast.makeText(this@PengingatActivity,
                     "Semua obat di jam ini sudah diminum", Toast.LENGTH_SHORT).show()
@@ -78,7 +81,7 @@ class PengingatActivity : AppCompatActivity() {
             isiDaftarObat(sisa)
 
             binding.tvDosisHariIni.text = try {
-                val (diminum, total) = PenjadwalAlarm.ringkasanHariIni()
+                val (diminum, total) = PenjadwalAlarm.ringkasanHariIni(applicationContext)
                 "Dosis hari ini: $diminum dari $total"
             } catch (e: Exception) {
                 "Dosis hari ini: -"

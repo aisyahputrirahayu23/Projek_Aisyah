@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import androidx.core.view.WindowCompat
 import com.example.projek_aisyah.Profil.ProfilFragment
 import com.example.projek_aisyah.Riwayat.RiwayatFragment
+import com.example.projek_aisyah.data.MediRepository
 import com.example.projek_aisyah.databinding.ActivityBaseBinding
 
 class BaseActivity : AppCompatActivity() {
@@ -54,7 +55,15 @@ class BaseActivity : AppCompatActivity() {
             insets
         }
 
-        replaceFragment(BerandaFragment())
+        if (savedInstanceState == null) {
+            // Pertama kali dibuka: tampilkan Beranda
+            replaceFragment(BerandaFragment())
+        } else {
+            // Dibuat ulang (misalnya ganti tema): fragment yang lama dipulihkan otomatis
+            val aktif = supportFragmentManager.findFragmentById(binding.fragmentContainer.id)
+            aturStatusBar(aktif is BerandaFragment)
+        }
+
         // Siapkan notifikasi
         NotifHelper.buatChannel(this)
         cekIzinNotifikasi()
@@ -75,6 +84,9 @@ class BaseActivity : AppCompatActivity() {
         super.onResume()
         // Pasang ulang alarm (obat bisa saja baru ditambah/diedit)
         lifecycleScope.launch {
+            // Kirim catatan offline yang tertunda (kalau sudah online)
+            MediRepository.kirimAntrian(applicationContext)
+            // Pasang ulang alarm (obat bisa saja baru ditambah/diedit)
             PenjadwalAlarm.jadwalkanSemua(applicationContext)
         }
     }
@@ -84,9 +96,13 @@ class BaseActivity : AppCompatActivity() {
         binding.main.setBackgroundColor(
             ContextCompat.getColor(this, if (beranda) R.color.mr_teal else R.color.mr_bg)
         )
-        // Beranda (latar teal) pakai ikon putih, halaman lain (latar terang) pakai ikon gelap
+        val modeGelap = (resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+        // Ikon status bar gelap hanya kalau latarnya terang
         WindowCompat.getInsetsController(window, binding.main)
-            .isAppearanceLightStatusBars = !beranda
+            .isAppearanceLightStatusBars = !beranda && !modeGelap
     }
 
     private fun replaceFragment(fragment: Fragment) {

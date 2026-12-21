@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
+import com.example.projek_aisyah.data.MediRepository
+import com.example.projek_aisyah.data.Pengaturan
+import com.example.projek_aisyah.data.Sesi
 import java.util.Date
 import com.example.projek_aisyah.data.api.RetrofitClient
 import com.example.projek_aisyah.data.model.Obat
@@ -34,8 +37,12 @@ object PenjadwalAlarm {
 
     // Ambil obat dari Supabase, lalu pasang alarm untuk jam minum terdekat
     suspend fun jadwalkanSemua(context: Context) {
+        if (!Sesi.sudahLogin(context) || !Pengaturan.notifikasiAktif(context)) {
+            batalkan(context)
+            return
+        }
         try {
-            val obatList = RetrofitClient.service.getObat(RetrofitClient.API_KEY)
+            val obatList = MediRepository.ambilObat(context)
             val berikut = cariJadwalBerikut(obatList)
             if (berikut == null) {
                 batalkan(context)
@@ -51,9 +58,9 @@ object PenjadwalAlarm {
     }
 
     // Untuk layar Pengingat: Pair(sudah diminum, total) dosis hari ini
-    suspend fun ringkasanHariIni(): Pair<Int, Int> {
-        val obatList = RetrofitClient.service.getObat(RetrofitClient.API_KEY)
-        val riwayatList = RetrofitClient.service.getRiwayat(RetrofitClient.API_KEY)
+    suspend fun ringkasanHariIni(context: Context): Pair<Int, Int> {
+        val obatList = MediRepository.ambilObat(context)
+        val riwayatList = MediRepository.ambilRiwayat(context)
         val hariIni = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
         val sudah = riwayatList
@@ -131,7 +138,7 @@ object PenjadwalAlarm {
         }
     }
 
-    private fun batalkan(context: Context) {
+    fun batalkan(context: Context) {
         val intent = Intent(context, AlarmReceiver::class.java)
         val pi = PendingIntent.getBroadcast(
             context, REQ_ALARM_UTAMA, intent,

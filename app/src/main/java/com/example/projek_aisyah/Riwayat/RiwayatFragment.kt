@@ -9,7 +9,10 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.example.projek_aisyah.InfoOffline
 import com.example.projek_aisyah.R
+import com.example.projek_aisyah.data.MediRepository
+import com.example.projek_aisyah.data.Sesi
 import com.example.projek_aisyah.data.api.RetrofitClient
 import com.example.projek_aisyah.data.model.Obat
 import com.example.projek_aisyah.data.model.Riwayat
@@ -90,8 +93,8 @@ class RiwayatFragment : Fragment() {
     private fun loadRiwayat() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val obatList = RetrofitClient.service.getObat(RetrofitClient.API_KEY)
-                val riwayatList = RetrofitClient.service.getRiwayat(RetrofitClient.API_KEY)
+                val obatList = MediRepository.ambilObat(requireContext())
+                val riwayatList = MediRepository.ambilRiwayat(requireContext())
                 if (_binding == null) return@launch
 
                 semuaRiwayat.clear()
@@ -107,6 +110,7 @@ class RiwayatFragment : Fragment() {
                 )
                 tampilkan()
                 isiHeader(obatList, riwayatList)
+                InfoOffline.tampilkan(binding.root)
             } catch (e: Exception) {
                 if (_binding != null)
                     Toast.makeText(requireContext(), "Gagal memuat riwayat", Toast.LENGTH_SHORT).show()

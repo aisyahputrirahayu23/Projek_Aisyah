@@ -30,7 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@android:color/white"
+            app:cardBackgroundColor="@color/mr_card"
             app:cardCornerRadius="20dp"
             app:cardElevation="0dp">
 
@@ -76,10 +76,19 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvEmail"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="3 obat aktif · 4 dosis per hari"
+                        android:text=" "
+                        android:textColor="@color/mr_ink_soft"
+                        android:textSize="13sp" />
+                    <TextView
+                        android:id="@+id/tvStatistik"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Memuat..."
                         android:textColor="@color/mr_ink_soft"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -116,7 +125,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@android:color/white"
+            app:cardBackgroundColor="@color/mr_card"
             app:cardCornerRadius="20dp"
             app:cardElevation="0dp">
 
@@ -205,45 +214,6 @@
                     android:layout_marginStart="54dp"
                     android:background="@color/mr_gray_soft" />
 
-                <!-- Peringatan stok menipis -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="56dp"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_box" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:text="Peringatan stok menipis"
-                        android:textColor="@color/mr_ink"
-                        android:textSize="16sp" />
-
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/switchStok"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true"
-                        app:thumbTint="@color/switch_thumb_selector"
-                        app:trackTint="@color/switch_track_selector" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginStart="54dp"
-                    android:background="@color/mr_gray_soft" />
 
                 <!-- Lama tunda -->
                 <LinearLayout
@@ -307,7 +277,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@android:color/white"
+            app:cardBackgroundColor="@color/mr_card"
             app:cardCornerRadius="20dp"
             app:cardElevation="0dp">
 
@@ -316,19 +286,15 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- Tema tampilan -->
+                <!-- Mode gelap -->
                 <LinearLayout
-                    android:id="@+id/rowTema"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="56dp"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
-                    android:paddingEnd="12dp">
+                    android:paddingEnd="16dp">
 
                     <ImageView
                         android:layout_width="24dp"
@@ -341,15 +307,16 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
-                        android:text="Tema tampilan"
+                        android:text="Mode gelap"
                         android:textColor="@color/mr_ink"
                         android:textSize="16sp" />
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_chevron_right" />
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchModeGelap"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:thumbTint="@color/switch_thumb_selector"
+                        app:trackTint="@color/switch_track_selector" />
                 </LinearLayout>
 
                 <View

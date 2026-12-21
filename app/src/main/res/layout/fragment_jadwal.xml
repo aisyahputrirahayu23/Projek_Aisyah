@@ -48,7 +48,7 @@
         android:id="@+id/tabLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/mr_card"
         app:tabIndicatorColor="@color/mr_coral"
         app:tabIndicatorFullWidth="false"
         app:tabIndicatorHeight="3dp"

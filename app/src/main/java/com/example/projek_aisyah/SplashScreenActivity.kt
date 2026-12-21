@@ -8,6 +8,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.projek_aisyah.tutorial.TutorialActivity
+import com.example.projek_aisyah.data.Sesi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -21,10 +22,9 @@ class SplashScreenActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        val sharedPref = getSharedPreferences("user_pref", MODE_PRIVATE) // sharedPref itu brankas
-        // Kondisi jika isLogin bernilai true
-        val isLogin = sharedPref.getBoolean("isLogin", false)
-        if (isLogin) {
+
+        // Kalau sudah ada pengguna yang login, langsung ke Beranda
+        if (Sesi.sudahLogin(this)) {
             startActivity(Intent(this, BaseActivity::class.java))
             finish()
             return

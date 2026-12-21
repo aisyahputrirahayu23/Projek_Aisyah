@@ -26,4 +26,12 @@
     <color name="mr_red_text">#A12E22</color>
     <color name="dot_unselected">#8FD0D3</color>
     <color name="dot_selected">#FFFFFF</color>
+
+    <!-- Latar kartu (putih di mode terang, gelap di mode gelap) -->
+    <color name="mr_card">#FFFFFF</color>
+    <!-- Teks mint di atas latar teal (sama di kedua mode) -->
+    <color name="mr_mint_text">#CDEFE8</color>
+    <!-- Latar teal tua (sama di kedua mode) -->
+    <color name="mr_teal_deep">#0A5A62</color>
+
 </resources>

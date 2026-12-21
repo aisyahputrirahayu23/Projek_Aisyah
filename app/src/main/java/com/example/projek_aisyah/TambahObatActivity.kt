@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.projek_aisyah.data.Sesi
 import com.example.projek_aisyah.data.api.RetrofitClient
 import com.example.projek_aisyah.data.model.Obat
 import com.example.projek_aisyah.databinding.ActivityTambahObatBinding
@@ -168,6 +169,7 @@ class TambahObatActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     try {
                         val obat = Obat(
+                            penggunaId = Sesi.penggunaId(this@TambahObatActivity),
                             nama = nama,
                             bentuk = bentuk,
                             kaliPerHari = kaliPerHari,
@@ -188,7 +190,14 @@ class TambahObatActivity : AppCompatActivity() {
                             Toast.makeText(this@TambahObatActivity, pesan, Toast.LENGTH_SHORT).show()
                             finish()
                         } else {
-                            Toast.makeText(this@TambahObatActivity, "Gagal: ${res.code()}", Toast.LENGTH_SHORT).show()
+//                            Toast.makeText(this@TambahObatActivity, "Gagal: ${res.code()}", Toast.LENGTH_SHORT).show()
+                            val detail = res.errorBody()?.string().orEmpty()
+                            android.util.Log.e("TambahObat", "Gagal ${res.code()}: $detail")
+                            Toast.makeText(
+                                this@TambahObatActivity,
+                                "Gagal ${res.code()} (id pengguna: ${Sesi.penggunaId(this@TambahObatActivity)})\n$detail",
+                                Toast.LENGTH_LONG
+                            ).show()
                         }
                     } catch (e: Exception) {
                         Toast.makeText(this@TambahObatActivity, "Koneksi gagal", Toast.LENGTH_SHORT).show()

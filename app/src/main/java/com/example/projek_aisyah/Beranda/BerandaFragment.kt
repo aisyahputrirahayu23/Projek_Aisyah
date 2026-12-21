@@ -10,8 +10,11 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.projek_aisyah.DetailActivity
+import com.example.projek_aisyah.InfoOffline
 import com.example.projek_aisyah.R
 import com.example.projek_aisyah.TambahObatActivity
+import com.example.projek_aisyah.data.MediRepository
+import com.example.projek_aisyah.data.Sesi
 import com.example.projek_aisyah.data.api.RetrofitClient
 import com.example.projek_aisyah.data.model.Riwayat
 import com.example.projek_aisyah.databinding.FragmentBerandaBinding
@@ -36,7 +39,8 @@ class BerandaFragment : Fragment() {
         val info: String,     // contoh "1 tablet"
         val jam: String,      // "HH:mm"
         val menit: Int,       // jam dalam menit (buat urut & bandingin)
-        val diminum: Boolean
+        val diminum: Boolean,
+        val riwayatId: Long? = null     // id baris riwayat untuk dosis ini (kalau sudah ada)
     )
 
     private var dosisBerikutnya: Dosis? = null
@@ -52,8 +56,9 @@ class BerandaFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val nama = requireActivity().intent.getStringExtra("nama")
-        binding.nama.text = "Halo, ${nama ?: "Pengguna"}"
+        val nama = Sesi.username(requireContext())
+        binding.nama.text = "Halo, $nama"
+        binding.tvAvatar.text = nama.take(1).uppercase()
         binding.tvTanggal.text =
             SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID")).format(Date())
 
@@ -79,8 +84,8 @@ class BerandaFragment : Fragment() {
     private fun muatData() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val obatList = RetrofitClient.service.getObat(RetrofitClient.API_KEY)
-                val riwayatList = RetrofitClient.service.getRiwayat(RetrofitClient.API_KEY)
+                val obatList = MediRepository.ambilObat(requireContext())
+                val riwayatList = MediRepository.ambilRiwayat(requireContext())
                 if (_binding == null) return@launch
 
                 val hariIni = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -95,14 +100,21 @@ class BerandaFragment : Fragment() {
                     for (j in jamList) {
                         val (h, m) = parseHHmm(j)
                         val sudah = riwayatHariIni.any { it.obatId == o.id && it.jam.take(5) == j }
+                        // Baris riwayat untuk dosis ini (kalau ada, utamakan yang Diminum)
+                        val catatanSlot = riwayatList.filter {
+                            it.tanggal == hariIni && it.obatId == o.id && it.jam.take(5) == j
+                        }
+                        val idBaris = (catatanSlot.firstOrNull { it.status == "Diminum" }
+                            ?: catatanSlot.firstOrNull())?.id
                         dosisList.add(
-                            Dosis(o.id, o.nama, o.infoDosis, j, h * 60 + m, sudah)
+                            Dosis(o.id, o.nama, o.infoDosis, j, h * 60 + m, sudah, riwayatId = idBaris)
                         )
                     }
                 }
                 dosisList.sortBy { it.menit }
 
                 tampilkanData(dosisList)
+                InfoOffline.tampilkan(binding.root)
             } catch (e: Exception) {
                 if (_binding != null)
                     Toast.makeText(requireContext(), "Gagal memuat data", Toast.LENGTH_SHORT).show()
@@ -180,37 +192,34 @@ class BerandaFragment : Fragment() {
     }
 
     // POST ke tabel riwayat
+    // Simpan sebagai Diminum. Online: langsung ke Supabase. Offline: masuk antrian Room.
     private fun simpanDiminum(d: Dosis, lebihAwal: Boolean) {
         binding.btnTandaiMinum.isEnabled = false
+        val ctx = requireContext().applicationContext
         val hariIni = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         val jamSekarang = SimpleDateFormat("HH:mm", Locale.US).format(Date())
         val catatan = if (lebihAwal) "${d.info} · diminum lebih awal ($jamSekarang)"
         else "${d.info} · diminum jam $jamSekarang"
 
+        val riwayat = Riwayat(
+            penggunaId = Sesi.penggunaId(ctx),
+            obatId = d.obatId,
+            namaObat = d.nama,
+            tanggal = hariIni,
+            jam = d.jam,
+            status = "Diminum",
+            catatan = catatan
+        )
+
         viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val riwayat = Riwayat(
-                    obatId = d.obatId,
-                    namaObat = d.nama,
-                    tanggal = hariIni,
-                    jam = d.jam,
-                    status = "Diminum",
-                    catatan = catatan
-                )
-                val res = RetrofitClient.service.addRiwayat(RetrofitClient.API_KEY, riwayat)
-                if (_binding == null) return@launch
-                if (res.isSuccessful) {
-                    Snackbar.make(binding.root, "${d.nama} ditandai sudah diminum", Snackbar.LENGTH_SHORT).show()
-                    muatData()
-                } else {
-                    Toast.makeText(requireContext(), "Gagal: ${res.code()}", Toast.LENGTH_SHORT).show()
-                    binding.btnTandaiMinum.isEnabled = true
-                }
-            } catch (e: Exception) {
-                if (_binding != null) {
-                    Toast.makeText(requireContext(), "Koneksi gagal", Toast.LENGTH_SHORT).show()
-                    binding.btnTandaiMinum.isEnabled = true
-                }
+            val berhasil = MediRepository.simpanRiwayat(ctx, riwayat, d.riwayatId)
+            if (_binding == null) return@launch
+            if (berhasil) {
+                Snackbar.make(binding.root, "${d.nama} ditandai sudah diminum", Snackbar.LENGTH_SHORT).show()
+                muatData()
+            } else {
+                Toast.makeText(requireContext(), "Gagal menyimpan", Toast.LENGTH_SHORT).show()
+                binding.btnTandaiMinum.isEnabled = true
             }
         }
     }

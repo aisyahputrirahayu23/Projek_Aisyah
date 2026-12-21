@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.projek_aisyah.R
+import com.example.projek_aisyah.data.Pengaturan
 
 object NotifPengingat {
 
@@ -35,7 +36,7 @@ object NotifPengingat {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val builder = NotificationCompat.Builder(context, NotifHelper.CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, NotifHelper.channelAktif(context))
             .setSmallIcon(R.drawable.ic_bell)
             .setContentTitle(judul)
             .setContentText(slot.nama.joinToString(", "))
@@ -48,7 +49,8 @@ object NotifPengingat {
 
         // Tombol Tunda hilang setelah ditunda 3x
         if (slot.tundaKe < 3) {
-            builder.addAction(0, "Tunda 10 menit", aksi(context, slot, AksiReceiver.ACTION_TUNDA, 2))
+            val menit = Pengaturan.lamaTunda(context)
+            builder.addAction(0, "Tunda $menit menit", aksi(context, slot, AksiReceiver.ACTION_TUNDA, 2))
         }
         builder.addAction(0, "Lewati", aksi(context, slot, AksiReceiver.ACTION_LEWATI, 3))
 

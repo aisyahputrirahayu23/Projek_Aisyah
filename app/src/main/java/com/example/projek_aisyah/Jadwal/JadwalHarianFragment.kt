@@ -9,7 +9,10 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.example.projek_aisyah.InfoOffline
 import com.example.projek_aisyah.R
+import com.example.projek_aisyah.data.MediRepository
+import com.example.projek_aisyah.data.Sesi
 import com.example.projek_aisyah.data.api.RetrofitClient
 import com.example.projek_aisyah.data.model.Obat
 import com.example.projek_aisyah.data.model.Riwayat
@@ -74,11 +77,12 @@ class JadwalHarianFragment : Fragment() {
     private fun muatData() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                obatList = RetrofitClient.service.getObat(RetrofitClient.API_KEY)
-                riwayatList = RetrofitClient.service.getRiwayat(RetrofitClient.API_KEY)
+                obatList = MediRepository.ambilObat(requireContext())
+                riwayatList = MediRepository.ambilRiwayat(requireContext())
                 if (_binding == null) return@launch
                 buildStrip()
                 tampilkanJadwal()
+                InfoOffline.tampilkan(binding.root)
             } catch (e: Exception) {
                 if (_binding != null)
                     Toast.makeText(requireContext(), "Gagal memuat data", Toast.LENGTH_SHORT).show()
@@ -128,10 +132,10 @@ class JadwalHarianFragment : Fragment() {
         for ((item, ymd) in kartuList) {
             val aktif = ymd == tglTerpilihStr
             item.root.setCardBackgroundColor(
-                ContextCompat.getColor(requireContext(), if (aktif) R.color.mr_teal else android.R.color.white)
+                ContextCompat.getColor(requireContext(), if (aktif) R.color.mr_teal else R.color.mr_card)
             )
             item.tvNamaHari.setTextColor(
-                ContextCompat.getColor(requireContext(), if (aktif) R.color.mr_mint else R.color.mr_ink_soft)
+                ContextCompat.getColor(requireContext(), if (aktif) R.color.mr_mint_text else R.color.mr_ink_soft)
             )
             item.tvTanggalHari.setTextColor(
                 ContextCompat.getColor(requireContext(), if (aktif) android.R.color.white else R.color.mr_ink)
@@ -246,29 +250,21 @@ class JadwalHarianFragment : Fragment() {
             d.status == "Terlewat" -> "${d.info} · dilewati, diminum jam $jamSekarang"
             else -> "${d.info} · diminum jam $jamSekarang"
         }
+        val ctx = requireContext().applicationContext
         val riwayat = Riwayat(
+            penggunaId = Sesi.penggunaId(ctx),
             obatId = d.obatId, namaObat = d.nama, tanggal = tglStr,
             jam = d.jam, status = "Diminum", catatan = catatan
         )
 
         viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val api = RetrofitClient.service
-                val res = if (d.riwayatId != null) {
-                    api.editRiwayat(RetrofitClient.API_KEY, "eq.${d.riwayatId}", riwayat)
-                } else {
-                    api.addRiwayat(RetrofitClient.API_KEY, riwayat)
-                }
-                if (_binding == null) return@launch
-                if (res.isSuccessful) {
-                    Toast.makeText(requireContext(), "${d.nama} ditandai sudah diminum", Toast.LENGTH_SHORT).show()
-                    muatData()
-                } else {
-                    Toast.makeText(requireContext(), "Gagal: ${res.code()}", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: Exception) {
-                if (_binding != null)
-                    Toast.makeText(requireContext(), "Koneksi gagal", Toast.LENGTH_SHORT).show()
+            val berhasil = MediRepository.simpanRiwayat(ctx, riwayat, d.riwayatId)
+            if (_binding == null) return@launch
+            if (berhasil) {
+                Toast.makeText(requireContext(), "${d.nama} ditandai sudah diminum", Toast.LENGTH_SHORT).show()
+                muatData()
+            } else {
+                Toast.makeText(requireContext(), "Gagal menyimpan", Toast.LENGTH_SHORT).show()
             }
         }
     }

@@ -41,7 +41,7 @@
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:text="Lihat obat yang sudah diminum, tertunda, atau terlewat. Jaga kepatuhanmu setiap hari dan mulai hidup lebih sehat."
-        android:textColor="@color/mr_mint"
+        android:textColor="@color/mr_mint_text"
         android:textSize="15sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
