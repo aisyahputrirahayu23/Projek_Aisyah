@@ -6,7 +6,7 @@
         android:title="Beranda" />
     <item
         android:id="@+id/obat"
-        android:icon="@drawable/ic_box"
+        android:icon="@drawable/ic_obat"
         android:title="Obat" />
     <item
         android:id="@+id/jadwal"
