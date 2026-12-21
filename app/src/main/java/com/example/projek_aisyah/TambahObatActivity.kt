@@ -190,14 +190,7 @@ class TambahObatActivity : AppCompatActivity() {
                             Toast.makeText(this@TambahObatActivity, pesan, Toast.LENGTH_SHORT).show()
                             finish()
                         } else {
-//                            Toast.makeText(this@TambahObatActivity, "Gagal: ${res.code()}", Toast.LENGTH_SHORT).show()
-                            val detail = res.errorBody()?.string().orEmpty()
-                            android.util.Log.e("TambahObat", "Gagal ${res.code()}: $detail")
-                            Toast.makeText(
-                                this@TambahObatActivity,
-                                "Gagal ${res.code()} (id pengguna: ${Sesi.penggunaId(this@TambahObatActivity)})\n$detail",
-                                Toast.LENGTH_LONG
-                            ).show()
+                            Toast.makeText(this@TambahObatActivity, "Gagal menyimpan (${res.code()})", Toast.LENGTH_SHORT).show()
                         }
                     } catch (e: Exception) {
                         Toast.makeText(this@TambahObatActivity, "Koneksi gagal", Toast.LENGTH_SHORT).show()
