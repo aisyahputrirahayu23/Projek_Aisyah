@@ -13,6 +13,7 @@ import androidx.appcompat.widget.SwitchCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.example.projek_aisyah.DetailActivity
 import com.example.projek_aisyah.LoginActivity
 import com.example.projek_aisyah.data.MediRepository
 import com.example.projek_aisyah.data.Pengaturan
@@ -129,6 +130,10 @@ class ProfilFragment : Fragment() {
         binding.switchModeGelap.setOnCheckedChangeListener { _, aktif ->
             Pengaturan.simpanModeGelap(requireContext(), aktif)
             Pengaturan.terapkanTema(requireContext())
+        }
+
+        binding.rowInfoKesehatan.setOnClickListener {
+            startActivity(Intent(requireContext(), DetailActivity::class.java))
         }
 
         binding.rowTentang.setOnClickListener {

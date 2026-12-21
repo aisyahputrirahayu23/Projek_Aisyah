@@ -19,6 +19,7 @@ import com.example.projek_aisyah.data.api.RetrofitClient
 import com.example.projek_aisyah.data.model.Riwayat
 import com.example.projek_aisyah.databinding.FragmentBerandaBinding
 import com.example.projek_aisyah.databinding.ItemJadwalBerandaBinding
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
@@ -64,8 +65,11 @@ class BerandaFragment : Fragment() {
 
         binding.btnTandaiMinum.setOnClickListener { tandaiBerikutnya() }
 
+        // Pindah ke tab Jadwal, sama seperti menekan ikon Jadwal di bawah
         binding.btnLihatDetail.setOnClickListener {
-            startActivity(Intent(requireContext(), DetailActivity::class.java))
+            requireActivity()
+                .findViewById<BottomNavigationView>(R.id.bottom_nav_view)
+                .selectedItemId = R.id.jadwal
         }
 
         // Grid bentuk obat -> buka Tambah Obat

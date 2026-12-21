@@ -1,16 +1,17 @@
 package com.example.projek_aisyah
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
-import android.view.Menu
 import android.view.MenuItem
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.projek_aisyah.databinding.ActivityDetailBinding
 
+// Halaman Info kesehatan (dibuka dari Profil)
 class DetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDetailBinding
@@ -18,55 +19,39 @@ class DetailActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
         binding = ActivityDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
-//        setContentView(R.layout.activity_detail)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+        // Status bar di atas toolbar teal: ikon putih
+        WindowCompat.getInsetsController(window, binding.root).isAppearanceLightStatusBars = false
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, 0, bars.right, bars.bottom)
+            binding.appBar.setPadding(0, bars.top, 0, 0)
             insets
         }
 
+        // Toolbar sebagai action bar (materi P10)
         setSupportActionBar(binding.toolbar)
         supportActionBar?.apply {
-            title = "Detail Obat"
-            subtitle = "Medi Remind"
-            setDisplayHomeAsUpEnabled(true) // display menampilkan panah aja belum bisa di klik
-            setDisplayShowHomeEnabled(true)
+            title = "Info kesehatan"
+            subtitle = "MediRemind"
+            setDisplayHomeAsUpEnabled(true)
         }
-
-        binding.btnKembaliDetail.setOnClickListener {
-            finish() // balik ke MainActivity
-        }
+        binding.toolbar.navigationIcon?.setTint(Color.WHITE)
 
         binding.btnWebView.setOnClickListener {
             startActivity(Intent(this, WebViewActivity::class.java))
         }
     }
 
+    // Panah kembali di toolbar
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            android.R.id.home -> {
-                onBackPressedDispatcher.onBackPressed()
-                true
-            }
-
-            R.id.action_search -> {
-                Toast.makeText(this, "Search Clicked", Toast.LENGTH_SHORT).show()
-                true
-            }
-            R.id.action_settings -> {
-                Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show()
-                true
-            }
-            else -> super.onOptionsItemSelected(item)
+        if (item.itemId == android.R.id.home) {
+            finish()
+            return true
         }
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main_menu, menu)
-        return true
+        return super.onOptionsItemSelected(item)
     }
 }

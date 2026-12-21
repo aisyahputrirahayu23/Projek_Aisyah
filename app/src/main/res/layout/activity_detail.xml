@@ -5,195 +5,139 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/background3"
+    android:background="@color/mr_bg"
     tools:context=".DetailActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:background="@color/mr_teal">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="#0E7C86"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_scrollFlags="scroll|enterAlways"
-        app:subtitleTextColor="@android:color/white"
-        app:titleTextColor="@android:color/white" />
-
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/mr_teal"
+            app:layout_scrollFlags="scroll|enterAlways"
+            app:subtitleTextColor="@color/mr_mint_text"
+            app:titleTextColor="@android:color/white" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Konten scrollable -->
     <androidx.core.widget.NestedScrollView
-        android:id="@+id/nestedScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:padding="24dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="20dp">
 
-            <ImageView
-                android:id="@+id/imageView4"
-                android:layout_width="180dp"
-                android:layout_height="180dp"
-                android:layout_marginTop="32dp"
-                android:scaleType="fitCenter"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.496"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textJudul"
-                app:srcCompat="@drawable/botol_obat" />
-
-            <TextView
-                android:id="@+id/textJudul"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:fontFamily="@font/prata_regular"
-                android:text="Pentingnya Minum Obat Tepat Waktu"
-                android:textColor="#595757"
-                android:textSize="20dp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.486"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/toolbar" />
-
-            <TextView
-                android:id="@+id/textDeskripsi"
+            <!-- Kartu judul -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
-                android:lineSpacingExtra="5dp"
-                android:text="Mengapa Pengingat Obat Penting?"
-                android:textSize="15dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.495"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textJudul" />
+                app:cardBackgroundColor="@color/mr_card"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="vertical"
-                android:padding="20dp"
-                android:background="#40D2E0">
-
-                <TextView
-                    android:id="@+id/textKeterangan"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Menjaga kesehatan tidak hanya tentang menjalani pola hidup sehat, tetapi juga memastikan obat dikonsumsi secara teratur sesuai anjuran dokter. Namun, kesibukan sehari-hari terkadang membuat kita lupa waktu minum obat.\n\nMediRemind hadir sebagai solusi untuk membantu kamu mengatur jadwal minum obat dan memberikan pengingat agar tidak mudah terlewat. Dengan jadwal yang lebih teratur, kamu dapat menjalani pengobatan dengan lebih disiplin dan terorganisir.\n\nCatat jadwal obatmu, atur waktu pengingat, dan jadikan MediRemind sebagai teman dalam menjaga kesehatan setiap hari.\n\nIngat, minum obat sesuai petunjuk tenaga kesehatan merupakan salah satu langkah penting dalam menjaga kesehatan tubuh."
-                    android:textColor="#454545"
-                    android:textSize="14sp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <ImageView
+                        android:layout_width="120dp"
+                        android:layout_height="120dp"
+                        android:contentDescription="Ilustrasi botol obat"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/botol_obat" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:gravity="center"
+                        android:text="Pentingnya Minum Obat Tepat Waktu"
+                        android:textColor="@color/mr_ink"
+                        android:textSize="20sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Artikel -->
+            <TextView
+                style="@style/JudulInfo"
+                android:text="Mengapa pengingat obat penting?" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/mr_card"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:lineSpacingExtra="6dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintHorizontal_bias="0.495"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textDeskripsi"/>
+                    android:padding="20dp"
+                    android:text="Menjaga kesehatan tidak hanya tentang menjalani pola hidup sehat, tetapi juga memastikan obat dikonsumsi secara teratur sesuai anjuran dokter. Namun, kesibukan sehari-hari terkadang membuat kita lupa waktu minum obat.\n\nMediRemind hadir sebagai solusi untuk membantu kamu mengatur jadwal minum obat dan memberikan pengingat agar tidak mudah terlewat. Dengan jadwal yang lebih teratur, kamu dapat menjalani pengobatan dengan lebih disiplin dan terorganisir."
+                    android:textColor="@color/mr_ink_soft"
+                    android:textSize="14sp" />
+            </com.google.android.material.card.MaterialCardView>
 
-            </LinearLayout>
+            <!-- Tips -->
+            <TextView
+                style="@style/JudulInfo"
+                android:text="Tips minum obat" />
 
-
-            <!--            &lt;!&ndash; Tambahkan konten panjang supaya bisa di-scroll &ndash;&gt;-->
-            <!--            <TextView-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "-->
-            <!--                android:textSize="16sp"-->
-            <!--                android:layout_marginTop="24dp" />-->
-            <!--            <TextView-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "-->
-            <!--                android:textSize="16sp"-->
-            <!--                android:layout_marginTop="24dp" />-->
-            <!--            <TextView-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "-->
-            <!--                android:textSize="16sp"-->
-            <!--                android:layout_marginTop="24dp" />-->
-            <!--            <TextView-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "-->
-            <!--                android:textSize="16sp"-->
-            <!--                android:layout_marginTop="24dp" />-->
-            <!--            <TextView-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "-->
-            <!--                android:textSize="16sp"-->
-            <!--                android:layout_marginTop="24dp" />-->
-            <!--            <TextView-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "-->
-            <!--                android:textSize="16sp"-->
-            <!--                android:layout_marginTop="24dp" />-->
-            <!--            <TextView-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "-->
-            <!--                android:textSize="16sp"-->
-            <!--                android:layout_marginTop="24dp" />-->
-            <!--            <TextView-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "-->
-            <!--                android:textSize="16sp"-->
-            <!--                android:layout_marginTop="24dp" />-->
-            <!--            <TextView-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "-->
-            <!--                android:textSize="16sp"-->
-            <!--                android:layout_marginTop="24dp" />-->
-            <!--            <TextView-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                android:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "-->
-            <!--                android:textSize="16sp"-->
-            <!--                android:layout_marginTop="24dp" />-->
-
-            <Button
-                android:id="@+id/btnKembaliDetail"
-                android:layout_width="wrap_content"
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="30dp"
-                android:layout_marginTop="25dp"
-                android:backgroundTint="#4795CA"
-                android:text="Kembali"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.875"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textDeskripsi" />
+                app:cardBackgroundColor="@color/mr_card"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
 
-            <Button
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="8dp"
+                    android:padding="20dp"
+                    android:text="•  Minum obat sesuai dosis dan jadwal dari dokter.\n•  Perhatikan aturan minum, sebelum atau sesudah makan.\n•  Jangan berhenti minum obat sendiri walaupun sudah merasa membaik.\n•  Tanyakan ke dokter atau apoteker kalau muncul efek samping."
+                    android:textColor="@color/mr_ink_soft"
+                    android:textSize="14sp" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tombol ke WebView -->
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnWebView"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="30dp"
-                android:backgroundTint="#00BCD4"
-                android:text="Web View"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.875"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/btnKembali" />
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="24dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Info kesehatan dari Kemenkes"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/mr_teal"
+                app:cornerRadius="28dp" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="MediRemind hanya pengingat dan tidak menggantikan saran dokter atau apoteker."
+                android:textColor="@color/mr_ink_soft"
+                android:textSize="12sp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
